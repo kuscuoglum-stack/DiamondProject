@@ -1,0 +1,835 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pırlanta Fiyat Tahmini</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-strong: rgba(56, 189, 248, 0.5);
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --border: rgba(148, 163, 184, 0.25);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background:
+        radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.15), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.2), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.85));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        0 30px 80px rgba(15, 23, 42, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.95) inset;
+      padding: 22px 22px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -80%;
+      background:
+        radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.15), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(248, 250, 252, 0.1), transparent 60%);
+      opacity: 0.55;
+      z-index: -1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 18px;
+      background:
+        conic-gradient(
+          from 210deg,
+          rgba(56, 189, 248, 0.05),
+          rgba(56, 189, 248, 0.8),
+          rgba(129, 140, 248, 0.9),
+          rgba(56, 189, 248, 0.1)
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .logo-mark::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 0, #020617, #020617 45%, #0b1220 100%);
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.5);
+    }
+
+    .logo-gem {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-1px);
+      clip-path: polygon(10% 20%, 50% 0, 90% 20%, 75% 60%, 50% 100%, 25% 60%);
+      background: linear-gradient(135deg, #e0f2fe, #38bdf8);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 0 18px rgba(56, 189, 248, 0.9);
+    }
+
+    .logo-gem::after {
+      content: "";
+      position: absolute;
+      inset: 18% 18% 24%;
+      clip-path: polygon(10% 20%, 50% 0, 90% 20%, 75% 60%, 50% 100%, 25% 60%);
+      background: radial-gradient(circle at 0 0, rgba(248, 250, 252, 0.9), transparent 55%);
+      opacity: 0.85;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .card-title span {
+      background: linear-gradient(120deg, #e5e7eb, #bae6fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .card-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), rgba(248, 250, 252, 0.8));
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.8), 0 0 18px rgba(56, 189, 248, 0.8);
+    }
+
+    form {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    @media (max-width: 640px) {
+      form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label span {
+      opacity: 0.9;
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    input[type="number"],
+    select {
+      background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.95));
+      color: var(--text);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 8px 9px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, transform 0.06s ease;
+      width: 100%;
+      appearance: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 0 0 1px var(--accent),
+        0 0 26px rgba(56, 189, 248, 0.7);
+      background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.96));
+      transform: translateY(-0.5px);
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    .full-row {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 9px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.09s ease, box-shadow 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.85), rgba(37, 99, 235, 0.92));
+      color: #0b1020;
+      box-shadow:
+        0 14px 30px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 1),
+        0 0 26px rgba(56, 189, 248, 0.8);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 1),
+        0 0 36px rgba(56, 189, 248, 1);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow:
+        0 8px 18px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 1),
+        0 0 22px rgba(56, 189, 248, 0.8);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      padding-inline: 14px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(148, 163, 184, 0.8);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .result-card {
+      position: relative;
+      padding: 20px 20px 22px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.94));
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.92),
+        0 0 0 1px rgba(15, 23, 42, 1) inset;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background:
+        radial-gradient(circle at 15% 0, rgba(56, 189, 248, 0.12), transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(56, 189, 248, 0.16), transparent 60%);
+      opacity: 0.85;
+      z-index: -1;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .status-chip {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 1);
+    }
+
+    .price-value {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .price-value span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .metric-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .metric {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.96);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-label {
+      opacity: 0.85;
+    }
+
+    .metric-value {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .muted strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .error {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--danger);
+    }
+
+    .skeleton {
+      background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.8),
+        rgba(15, 23, 42, 1),
+        rgba(30, 41, 59, 0.8)
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.6s ease-in-out infinite;
+      border-radius: 999px;
+    }
+
+    .skeleton-line {
+      height: 10px;
+      margin-bottom: 6px;
+    }
+
+    .skeleton-big {
+      height: 28px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section class="card">
+      <header class="card-header">
+        <div class="logo-mark">
+          <div class="logo-gem"></div>
+        </div>
+        <div class="title-block">
+          <div class="card-title">
+            <span>DIAMOND</span>
+          </div>
+          <p class="card-subtitle">
+            Elmasın özelliklerine göre tahmini fiyatı hesaplayın.
+          </p>
+        </div>
+      </header>
+
+      <div class="pill-row">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          carat · kesim · renk · berraklık
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          oranlar · genişlik · yükseklik
+        </div>
+      </div>
+
+      <form id="diamond-form">
+        <div class="field">
+          <label class="field-label">
+            <span>Carat</span>
+            <span class="hint">örn. 0.3 – 3.0</span>
+          </label>
+          <input
+            type="number"
+            name="carat"
+            step="0.01"
+            min="0"
+            placeholder="Örn. 1.01"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Kesim (cut)</span>
+          </label>
+          <select name="cut" required>
+            <option value="" disabled selected>Seçiniz</option>
+            <option value="Fair">Fair</option>
+            <option value="Good">Good</option>
+            <option value="Very Good">Very Good</option>
+            <option value="Premium">Premium</option>
+            <option value="Ideal">Ideal</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Renk (color)</span>
+          </label>
+          <select name="color" required>
+            <option value="" disabled selected>Seçiniz</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+            <option value="F">F</option>
+            <option value="G">G</option>
+            <option value="H">H</option>
+            <option value="I">I</option>
+            <option value="J">J</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Berraklık (clarity)</span>
+          </label>
+          <select name="clarity" required>
+            <option value="" disabled selected>Seçiniz</option>
+            <option value="I1">I1</option>
+            <option value="SI2">SI2</option>
+            <option value="SI1">SI1</option>
+            <option value="VS2">VS2</option>
+            <option value="VS1">VS1</option>
+            <option value="VVS2">VVS2</option>
+            <option value="VVS1">VVS1</option>
+            <option value="IF">IF</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Depth</span>
+            <span class="hint">örn. 55 – 70</span>
+          </label>
+          <input
+            type="number"
+            name="depth"
+            step="0.1"
+            min="0"
+            placeholder="Örn. 61.8"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Table</span>
+            <span class="hint">yüzey oranı</span>
+          </label>
+          <input
+            type="number"
+            name="table"
+            step="0.1"
+            min="0"
+            placeholder="Örn. 57.0"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Genişlik (x)</span>
+            <span class="hint">mm</span>
+          </label>
+          <input
+            type="number"
+            name="x"
+            step="0.01"
+            min="0"
+            placeholder="Örn. 6.5"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Uzunluk (y)</span>
+            <span class="hint">mm</span>
+          </label>
+          <input
+            type="number"
+            name="y"
+            step="0.01"
+            min="0"
+            placeholder="Örn. 6.55"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Yükseklik (z)</span>
+            <span class="hint">mm</span>
+          </label>
+          <input
+            type="number"
+            name="z"
+            step="0.01"
+            min="0"
+            placeholder="Örn. 3.98"
+            required
+          />
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-ghost" id="reset-btn">Temizle</button>
+          <button type="submit" class="btn-primary" id="submit-btn">
+            Tahmin Et
+          </button>
+        </div>
+
+        <p class="error full-row" id="error-message" style="display:none;"></p>
+      </form>
+
+      <div class="result-card" style="margin-top: 18px;">
+        <header class="result-header">
+          <div>
+            <div class="result-title">Tahmin Sonucu</div>
+            <p class="muted" id="result-subtitle">
+              Tahmin sonucu görüntülenecektir.
+            </p>
+          </div>
+          <div class="status-chip" id="status-chip">
+            <span class="status-dot"></span>
+            <span id="status-text">Model hazır</span>
+          </div>
+        </header>
+
+        <div id="result-content">
+          <div class="skeleton skeleton-big"></div>
+          <div class="skeleton skeleton-line" style="width: 72%;"></div>
+          <div class="skeleton skeleton-line" style="width: 54%;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById("diamond-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const errorMessage = document.getElementById("error-message");
+    const resultContent = document.getElementById("result-content");
+    const resultSubtitle = document.getElementById("result-subtitle");
+    const statusChip = document.getElementById("status-chip");
+    const statusText = document.getElementById("status-text");
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Tahmin ediliyor...";
+        statusText.textContent = "İstek gönderiliyor";
+        statusChip.classList.add("pulse");
+
+        resultContent.innerHTML = `
+          <div class="skeleton skeleton-big"></div>
+          <div class="skeleton skeleton-line" style="width: 74%;"></div>
+          <div class="skeleton skeleton-line" style="width: 48%;"></div>
+        `;
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Tahmin Et";
+        statusChip.classList.remove("pulse");
+      }
+    }
+
+    function formatPrice(price) {
+      if (!isFinite(price)) return "—";
+      // Tahmini değeri iki ondalık basamakla göster, binlik ayırıcı ile formatla
+      return new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(price);
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = "block";
+      statusText.textContent = "Hata";
+    }
+
+    function clearError() {
+      errorMessage.textContent = "";
+      errorMessage.style.display = "none";
+      statusText.textContent = "Model hazır";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const formData = new FormData(form);
+
+      const payload = {
+        carat: parseFloat(formData.get("carat")),
+        cut: formData.get("cut"),
+        color: formData.get("color"),
+        clarity: formData.get("clarity"),
+        depth: parseFloat(formData.get("depth")),
+        table: parseFloat(formData.get("table")),
+        x: parseFloat(formData.get("x")),
+        y: parseFloat(formData.get("y")),
+        z: parseFloat(formData.get("z")),
+      };
+
+      // Basit doğrulama
+      if (
+        !payload.carat ||
+        !payload.cut ||
+        !payload.color ||
+        !payload.clarity ||
+        !payload.depth ||
+        !payload.table ||
+        !payload.x ||
+        !payload.y ||
+        !payload.z
+      ) {
+        showError("Lütfen tüm alanları doldurun.");
+        return;
+      }
+
+      try {
+        setLoading(true);
+
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          const detail =
+            errorData.detail ||
+            "Sunucudan geçerli bir yanıt alınamadı.";
+          throw new Error(detail);
+        }
+
+        const data = await response.json();
+        const price = data.predicted_price;
+
+        statusText.textContent = "Tahmin hazır";
+        resultSubtitle.textContent =
+          "Model, girilen özelliklere göre tahmini fiyatı aşağıda gösteriyor.";
+
+        resultContent.innerHTML = `
+          <div class="price-value">
+            ${formatPrice(price)}
+            <span>birim fiyat</span>
+          </div>
+          <div class="metric-row">
+            <div class="metric">
+              <span class="metric-label">Carat</span>
+              <span class="metric-value">${payload.carat}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Kesim</span>
+              <span class="metric-value">${payload.cut}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Renk</span>
+              <span class="metric-value">${payload.color}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Berraklık</span>
+              <span class="metric-value">${payload.clarity}</span>
+            </div>
+          </div>
+          <p class="muted">
+            <strong>Not:</strong> Bu değer, eğitilmiş makine öğrenmesi modelinizin tahmini olup
+            gerçek piyasa fiyatlarından farklılık gösterebilir.
+          </p>
+        `;
+      } catch (err) {
+        console.error(err);
+        showError(err.message || "Tahmin sırasında bir hata oluştu.");
+        resultSubtitle.textContent =
+          "Bir şeyler ters gitti. Lütfen form değerlerini kontrol edip tekrar deneyin.";
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      clearError();
+
+      resultSubtitle.textContent =
+        "Formu doldurup \"Tahmin Et\" butonuna tıkladığınızda model çıktısı burada görünecek.";
+
+      resultContent.innerHTML = `
+        <div class="skeleton skeleton-big"></div>
+        <div class="skeleton skeleton-line" style="width: 72%;"></div>
+        <div class="skeleton skeleton-line" style="width: 54%;"></div>
+      `;
+    });
+  </script>
+</body>
+</html>
+
+
+
